@@ -653,11 +653,12 @@ class ZynkRepository(
             val uid = requireUserId()
             val ref = db.collection("users").document(uid).collection("reports").document()
             path = ref.path
+            val safeReason = reason.trim().take(80).let { if (it.length < 2) "Spam" else it }
             ref.set(
                 mapOf(
                     "reportedUid" to targetUid,
                     "reportedZynkId" to targetZynkId,
-                    "reason" to reason.trim().take(80).ifBlank { "Spam" },
+                    "reason" to safeReason,
                     "details" to details.trim().take(400),
                     "createdAt" to FieldValue.serverTimestamp()
                 )
@@ -896,8 +897,8 @@ class ZynkRepository(
                 "chatId" to conversation.id,
                 "senderUid" to uid,
                 "senderZynkId" to sender.zynkId,
-                "senderName" to sender.username.take(40),
-                "memberUids" to conversation.memberUids.take(50),
+                "senderName" to sender.username.trim().take(40).ifBlank { "Zynk User" },
+                "memberUids" to (conversation.memberUids + uid).distinct().take(50),
                 "publicChannel" to conversation.publicChannel,
                 "type" to finalType.name,
                 "body" to finalBody,
@@ -1144,6 +1145,13 @@ class ZynkRepository(
         var path = "calls/$callId"
         return try {
             val uid = requireUserId()
+            val callRef = db.collection("calls").document(callId)
+            val snap = callRef.get().await()
+            if (!snap.exists()) return Result.success(Unit)
+            val currentStatus = snap.getString("status")
+            if (currentStatus in listOf(CallStatus.ENDED.name, CallStatus.DECLINED.name, CallStatus.MISSED.name)) {
+                return Result.success(Unit)
+            }
             val updates = mutableMapOf<String, Any>(
                 "status" to status.name,
                 "durationSeconds" to durationSeconds.coerceIn(0L, 86400L),
@@ -1153,7 +1161,7 @@ class ZynkRepository(
             if (status == CallStatus.ACTIVE) {
                 updates["answerSdp"] = "v=0\r\no=zynk-ans-${uid.take(8)} 1 1 IN IP4 0.0.0.0\r\ns=ZynkAnswer"
             }
-            db.collection("calls").document(callId).update(updates).await()
+            callRef.update(updates).await()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e

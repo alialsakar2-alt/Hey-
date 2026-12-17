@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import java.io.IOException
 
 private const val TAG = "ZynkAiRepo"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
@@ -95,7 +96,7 @@ class ZynkAiRepository {
     }
 
     private fun isTransientFailure(e: Exception): Boolean {
-        if (e is RequestTimeoutException || e is QuotaExceededException) return true
+        if (e is RequestTimeoutException || e is QuotaExceededException || e is IOException) return true
         if (e is ServerException) {
             val msg = e.message.orEmpty().lowercase()
             if ("app check" in msg || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(msg)) {
@@ -128,9 +129,13 @@ class ZynkAiRepository {
 
     fun streamAssistantReply(history: List<Content>, userPrompt: String): Flow<String> = flow {
         val full = runWithFallback { model ->
-            val chat = model.startChat(history = history)
+            val stream = if (history.isEmpty()) {
+                model.generateContentStream(userPrompt)
+            } else {
+                model.startChat(history = history).sendMessageStream(userPrompt)
+            }
             val buffer = StringBuilder()
-            chat.sendMessageStream(userPrompt).collect { chunk ->
+            stream.collect { chunk ->
                 val delta = chunk.text
                 if (!delta.isNullOrEmpty()) {
                     buffer.append(delta)

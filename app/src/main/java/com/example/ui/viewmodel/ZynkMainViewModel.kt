@@ -455,6 +455,7 @@ class ZynkMainViewModel(
     }
 
     fun setTyping(conversation: Conversation, typing: Boolean) {
+        if (currentUserId !in conversation.memberUids) return
         viewModelScope.launch {
             repository.setTypingState(conversation.id, conversation.typingUids, typing)
         }
@@ -569,9 +570,13 @@ class ZynkMainViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val errText = e.localizedMessage ?: "AI error"
+                Log.e(TAG, "AI assistant failed", e)
+                val rawMsg = e.localizedMessage ?: "AI error"
+                val displayMsg = if ("app check" in rawMsg.lowercase() || "403" in rawMsg) {
+                    "$rawMsg\n\n(Ensure you are running via AI Studio or a signed Release build with Play Services so Firebase App Check passes.)"
+                } else rawMsg
                 _aiEntries.value = _aiEntries.value.map {
-                    if (it.id == aiMsgId) it.copy(text = "⚠️ $errText", streaming = false) else it
+                    if (it.id == aiMsgId) it.copy(text = "⚠️ $displayMsg", streaming = false) else it
                 }
             } finally {
                 _aiLoading.value = false

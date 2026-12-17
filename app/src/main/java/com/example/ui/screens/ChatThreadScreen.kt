@@ -237,7 +237,9 @@ fun ChatThreadScreen(
 
     LaunchedEffect(rawMessages.size) {
         if (rawMessages.isNotEmpty()) {
-            onMarkRead(rawMessages)
+            if (profile.uid in conversation.memberUids) {
+                onMarkRead(rawMessages)
+            }
             listState.animateScrollToItem((visibleMessages.size - 1).coerceAtLeast(0))
         }
     }

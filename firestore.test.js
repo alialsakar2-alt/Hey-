@@ -166,6 +166,8 @@ test("Conversations & messages enforce membership, denormalized list queries, an
   const past = new Date(Date.now() - 3000);
 
   const chatRef = alice.collection("conversations").doc("chat_1");
+  // Checking existence before creating a new DM/Secret chat must succeed when resource == null
+  await assertSucceeds(chatRef.get());
   await assertSucceeds(
     chatRef.set({
       type: "SECRET",

@@ -278,7 +278,7 @@ service cloud.firestore {
 
     match /conversations/{chatId} {
       allow get: if isSignedIn() && isValidId(chatId) &&
-                    (request.auth.uid in existing().memberUids || existing().publicChannel == true);
+                    (resource == null || request.auth.uid in existing().memberUids || existing().publicChannel == true);
       allow list: if isSignedIn() &&
                      (request.auth.uid in resource.data.memberUids || resource.data.publicChannel == true);
 
@@ -327,7 +327,7 @@ service cloud.firestore {
 
       match /messages/{messageId} {
         allow get: if isSignedIn() && isValidId(chatId) && isValidId(messageId) &&
-                      (request.auth.uid in existing().memberUids || existing().publicChannel == true);
+                      (resource == null || request.auth.uid in existing().memberUids || existing().publicChannel == true);
         allow list: if isSignedIn() &&
                        (request.auth.uid in resource.data.memberUids || resource.data.publicChannel == true);
 
@@ -374,7 +374,7 @@ service cloud.firestore {
     }
 
     match /stories/{storyId} {
-      allow get: if isSignedIn() && isValidId(storyId) && request.auth.uid in existing().visibleToUids;
+      allow get: if isSignedIn() && isValidId(storyId) && (resource == null || request.auth.uid in existing().visibleToUids);
       allow list: if isSignedIn() && request.auth.uid in resource.data.visibleToUids;
 
       allow create: if isSignedIn() && isValidId(storyId) &&
@@ -402,7 +402,7 @@ service cloud.firestore {
     }
 
     match /calls/{callId} {
-      allow get: if isSignedIn() && isValidId(callId) && request.auth.uid in existing().memberUids;
+      allow get: if isSignedIn() && isValidId(callId) && (resource == null || request.auth.uid in existing().memberUids);
       allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
 
       allow create: if isSignedIn() && isValidId(callId) &&
