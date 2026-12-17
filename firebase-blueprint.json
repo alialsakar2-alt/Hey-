@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile and Zynk account configuration",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "zynkId": { "type": "string", "description": "Unique 8-digit numeric account ID" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeenPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "avatarPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "readReceiptsEnabled": { "type": "boolean" },
+        "callsPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "autoReplyEnabled": { "type": "boolean" },
+        "autoReplyMessage": { "type": "string" },
+        "dataSaverEnabled": { "type": "boolean" },
+        "blockedUids": { "type": "array" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "zynkId", "username", "passwordHash", "createdAt", "updatedAt"]
+    },
+    "ZynkDirectoryEntry": {
+      "title": "ZynkDirectoryEntry",
+      "description": "Public 8-digit ID lookup directory entry without sensitive credentials",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "zynkId": { "type": "string" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeenPrivacy": { "type": "string", "enum": ["EVERYONE", "CONTACTS", "NOBODY"] },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "zynkId", "username", "createdAt", "updatedAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Active device session record for security monitoring",
+      "type": "object",
+      "properties": {
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string" },
+        "current": { "type": "boolean" },
+        "loginAlertAck": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceName", "platform", "current", "createdAt", "updatedAt"]
+    },
+    "UserContact": {
+      "title": "UserContact",
+      "description": "Saved contact linked by 8-digit Zynk ID",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string" },
+        "zynkId": { "type": "string" },
+        "username": { "type": "string" },
+        "alias": { "type": "string" },
+        "avatarData": { "type": "string" },
+        "publicKeyBase64": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "safetyNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "zynkId", "username", "createdAt", "updatedAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "Abuse or spam report filed by an authenticated user",
+      "type": "object",
+      "properties": {
+        "reportedUid": { "type": "string" },
+        "reportedZynkId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportedUid", "reportedZynkId", "reason", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct, Secret E2EE, Group, or Channel thread",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["DIRECT", "SECRET", "GROUP", "CHANNEL"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "creatorUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "pinnedByUids": { "type": "array" },
+        "archivedByUids": { "type": "array" },
+        "hiddenByUids": { "type": "array" },
+        "typingUids": { "type": "array" },
+        "disappearingSeconds": { "type": "integer" },
+        "publicChannel": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageSenderUid": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "creatorUid", "memberUids", "adminUids", "publicChannel", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message inside a conversation with denormalized memberUids",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderZynkId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "publicChannel": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE", "VOICE", "FILE", "LOCATION", "CONTACT", "STICKER", "ENCRYPTED"] },
+        "body": { "type": "string" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "mediaPayload": { "type": "string" },
+        "mediaLabel": { "type": "string" },
+        "replyToMsgId": { "type": "string" },
+        "replyPreview": { "type": "string" },
+        "reactions": { "type": "object" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "edited": { "type": "boolean" },
+        "deletedForAll": { "type": "boolean" },
+        "expiresAtMillis": { "type": "integer" },
+        "scheduledForMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderUid", "senderZynkId", "senderName", "memberUids", "publicChannel", "type", "status", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour disappearing status story scoped to visibleToUids",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorZynkId": { "type": "string" },
+        "caption": { "type": "string" },
+        "mediaPayload": { "type": "string" },
+        "bgGradientId": { "type": "string" },
+        "visibleToUids": { "type": "array" },
+        "viewerUids": { "type": "array" },
+        "expiresAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorZynkId", "visibleToUids", "expiresAtMillis", "createdAt", "updatedAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Real-time audio/video call signaling and history entry",
+      "type": "object",
+      "properties": {
+        "callerUid": { "type": "string" },
+        "callerName": { "type": "string" },
+        "callerZynkId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO", "GROUP_AUDIO", "GROUP_VIDEO"] },
+        "status": { "type": "string", "enum": ["RINGING", "ACTIVE", "ENDED", "MISSED", "DECLINED"] },
+        "offerSdp": { "type": "string" },
+        "answerSdp": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "qualityScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerUid", "callerName", "callerZynkId", "memberUids", "callType", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account settings, credentials, and preferences"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/UserSession" },
+      "description": "Active device sessions for account security management"
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/UserContact" },
+      "description": "User's saved contacts with E2EE verification state"
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/UserReport" },
+      "description": "User's filed safety and spam reports"
+    },
+    "/zynkIds/{zynkId}": {
+      "schema": { "$ref": "#/entities/ZynkDirectoryEntry" },
+      "description": "Unique 8-digit Zynk ID registry for phone-free lookup"
+    },
+    "/conversations/{chatId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Chats, secret chats, groups, and channels"
+    },
+    "/conversations/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside conversations"
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour disappearing stories"
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Call signaling and call log records"
+    }
+  }
+}

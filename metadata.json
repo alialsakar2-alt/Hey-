@@ -1,0 +1,6 @@
+{
+  "name": "Zynk",
+  "description": "Global privacy-first messaging, calling, E2EE secret chats, stories, and Gemini AI assistant with 8-digit independent account IDs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
